@@ -224,3 +224,7 @@ python eval/score_p.py \
   note          = {arXiv identifier TBD}
 }
 ```
+
+## License
+
+Code in this repository is released under the [Apache License 2.0](LICENSE). The model weights are also Apache 2.0, following the Holo-3.1 base models. The training trajectories were generated with Holo4-27B, which is licensed CC BY-NC 4.0; check its terms before reusing generated data.

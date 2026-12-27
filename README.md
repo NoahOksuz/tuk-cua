@@ -18,30 +18,9 @@
 <a href="#-reproduce-it"><b>🔁 Reproduce</b></a>
 </p>
 
-<table>
-<tr>
-<td align="center" width="25%">
-<h2>50.1 → 57.1</h2>
-<b>tuk-cua-4B</b><br>
-<sub>over Holo-3.1-4B<br>GUI-only, 50 steps, mean of 3</sub>
-</td>
-<td align="center" width="25%">
-<h2>59.9</h2>
-<b>tuk-cua-9B</b><br>
-<sub>the same recipe<br>on the 9B sibling</sub>
-</td>
-<td align="center" width="25%">
-<h2>1 GPU</h2>
-<b>one RTX 5090</b><br>
-<sub>all training and<br>teacher serving</sub>
-</td>
-<td align="center" width="25%">
-<h2>0</h2>
-<b>OSWorld data</b><br>
-<sub>no tasks, states or<br>trajectories in training</sub>
-</td>
-</tr>
-</table>
+<p align="center">
+<img src="assets/stats.png" width="100%" alt="50.1 → 57.1 tuk-cua-4B: over Holo-3.1-4B GUI-only, 50 steps, mean of 3 | 59.9 tuk-cua-9B: the same recipe on the 9B sibling | 1 GPU one RTX 5090: all training and teacher serving | 0 OSWorld data: no tasks, states or trajectories in training">
+</p>
 
 **Give it a screenshot and a task.** It clicks, types, scrolls and drags its way through Chrome, LibreOffice,
 GIMP, VS Code, Thunderbird and the rest of an Ubuntu desktop.

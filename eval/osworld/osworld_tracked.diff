@@ -1,0 +1,63 @@
+diff --git a/desktop_env/providers/docker/provider.py b/desktop_env/providers/docker/provider.py
+index ac22789..dbad1c0 100644
+--- a/desktop_env/providers/docker/provider.py
++++ b/desktop_env/providers/docker/provider.py
+@@ -151,10 +151,11 @@ class DockerProvider(Provider):
+                         }
+                     },
+                     "ports": {
+-                        8006: self.vnc_port,
+-                        5000: self.server_port,
+-                        9222: self.chromium_port,
+-                        8080: self.vlc_port
++                        # cua22 patch: publish VM ports on loopback only (5000 executes commands)
++                        8006: ("127.0.0.1", self.vnc_port),
++                        5000: ("127.0.0.1", self.server_port),
++                        9222: ("127.0.0.1", self.chromium_port),
++                        8080: ("127.0.0.1", self.vlc_port)
+                     },
+                     "detach": True
+                 }
+diff --git a/scripts/python/run_multienv_evocua.py b/scripts/python/run_multienv_evocua.py
+index 5b996f8..dffbe4b 100644
+--- a/scripts/python/run_multienv_evocua.py
++++ b/scripts/python/run_multienv_evocua.py
+@@ -49,6 +49,7 @@ import datetime
+ import json
+ import logging
+ import os
++import shutil
+ import sys
+ import signal
+ import time
+@@ -129,6 +130,7 @@ def config() -> argparse.Namespace:
+         help="Observation type",
+     )
+     parser.add_argument("--sleep_after_execution", type=float, default=5.0)
++    parser.add_argument("--enable_proxy", action="store_true", help="cua22: route proxy:true tasks via the dataimpulse pool (off by default)")
+     parser.add_argument("--max_steps", type=int, default=50)
+     
+     # evaluation config
+@@ -257,7 +259,7 @@ def run_env_tasks(task_queue: Queue, args: argparse.Namespace, shared_scores: li
+             headless=args.headless,
+             os_type="Ubuntu",
+             require_a11y_tree=args.observation_type in ["a11y_tree", "screenshot_a11y_tree", "som"],
+-            enable_proxy=True,
++            enable_proxy=args.enable_proxy,  # cua22: placeholder dataimpulse creds; local docker uses direct network
+             client_password=args.client_password
+         )
+ 
+@@ -479,7 +481,12 @@ def get_unfinished(
+                 if os.path.isdir(example_path):
+                     if "result.txt" not in os.listdir(example_path):
+                         for file in os.listdir(example_path):
+-                            os.remove(os.path.join(example_path, file))
++                            fp = os.path.join(example_path, file)
++                            # cua22: partial runs leave a recording-artifacts/ dir; os.remove crashed resume
++                            if os.path.isdir(fp) and not os.path.islink(fp):
++                                shutil.rmtree(fp)
++                            else:
++                                os.remove(fp)
+                     else:
+                         finished[domain].append(example_id)
+ 

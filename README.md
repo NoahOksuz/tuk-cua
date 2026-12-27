@@ -1,8 +1,51 @@
 # tuk-cua: Totally Useable Komputer
 
+<h3 align="center">Turn a 4B model into a computer-use agent that beats every other GUI-only model its size.*<br>One consumer GPU. Plain SFT. Zero OSWorld data.</h3>
+
+<p align="center">
+<img src="https://img.shields.io/badge/OSWorld--Verified%20(GUI--only)-57.1-2ea44f">
+<img src="https://img.shields.io/badge/params-4B%20%7C%209B-blue">
+<img src="https://img.shields.io/badge/license-Apache%202.0-lightgrey">
+<img src="https://img.shields.io/badge/OSWorld%20data%20in%20training-none-orange">
+</p>
+
 ![OSWorld-Verified GUI-only success vs. parameter count](assets/score_vs_size.png)
 <sub>OSWorld-Verified success vs. parameter count, GUI-only results only. Filled markers: measured in our harness under protocol P (error bars: SD over 3 runs). Hollow markers: numbers reported by their authors, not directly comparable.</sub>
 
+> Give it a screenshot and a task. It clicks, types, scrolls and drags its way through Chrome, LibreOffice,
+> GIMP, VS Code, Thunderbird and the rest of an Ubuntu desktop. **No terminal, no accessibility tree, no APIs:**
+> pixels in, mouse and keyboard out.
+
+| | |
+|:--:|:--|
+| **50.1 → 57.1** | OSWorld-Verified (GUI-only, 50 steps, mean of 3) for Holo-3.1-4B → tuk-cua-4B |
+| **59.9** | the same recipe on the 9B sibling |
+| **1 × RTX 5090** | all training and teacher serving |
+| **0** | OSWorld tasks, states or trajectories in training |
+
+### What's in here
+
+- 🧪 **Task generator**: 108 desktop task families written as code, each with a programmatic checker. No benchmark data needed.
+- 🎥 **Trajectory collection**: runs a 27B teacher on those tasks in real Ubuntu VMs and keeps only checker-verified episodes.
+- 🏋️ **Training**: the exact LoRA SFT recipe behind tuk-cua-4B and tuk-cua-9B.
+- 📏 **Evaluation**: our OSWorld-Verified harness (protocol P) and scorer, which reproduces EvoCUA-8B's published number within 0.4 points.
+
+### Just want the model?
+
+```bash
+hf download noahoksuz/tuk-cua-4B --local-dir tuk-cua-4B
+vllm serve Hcompany/Holo-3.1-4B --enable-lora --max-lora-rank 64 \
+  --lora-modules tuk-cua-4B=$PWD/tuk-cua-4B \
+  --enable-auto-tool-choice --tool-call-parser qwen3_coder --reasoning-parser qwen3
+```
+
+Weights: [noahoksuz/tuk-cua-4B](https://huggingface.co/noahoksuz/tuk-cua-4B) · [noahoksuz/tuk-cua-9B](https://huggingface.co/noahoksuz/tuk-cua-9B)
+
+<sub>* Among GUI-only OSWorld-Verified results we could find at ≤5B parameters. Comparators were not re-run in our harness and our runs are not yet maintainer-verified; see the caveats below.</sub>
+
+---
+
+## About
 Code for **tuk-cua-4B**, a 4B-parameter computer-use model built on
 [Holo-3.1-4B](https://huggingface.co/Hcompany/Holo-3.1-4B) with plain supervised fine-tuning (LoRA) on trajectories
 from a [Holo4-27B](https://huggingface.co/Hcompany/Holo4-27B) teacher, on tasks we generated ourselves, trained on

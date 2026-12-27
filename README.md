@@ -134,8 +134,8 @@ python eval/score_p.py \
 
 ```bibtex
 @misc{oksuz2026tukcua,
-  title         = {tuk-cua-4B},
-  author        = {Noah Oksuz},
+  title         = {Totally Useable Komputer (tuk-cua)},
+  author        = {Noah Deniz {\"O}ks{\"u}z},
   year          = {2026},
   eprint        = {TBD},
   archivePrefix = {arXiv},

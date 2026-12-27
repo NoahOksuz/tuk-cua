@@ -3,10 +3,7 @@
 <h3 align="center">🏆 A 4B computer-use agent with the best GUI-only score at 5B parameters or fewer.*<br>Plain SFT. One RTX 5090. Zero OSWorld data.</h3>
 
 <p align="center">
-<img src="assets/badge_score.png" height="28" alt="OSWorld-Verified: 57.1">
-<img src="assets/badge_gui.png" height="28" alt="GUI only: no terminal">
-<img src="assets/badge_params.png" height="28" alt="params: 4B and 9B">
-<img src="assets/badge_license.png" height="28" alt="license: Apache 2.0">
+<img src="assets/badges.png" width="640" alt="OSWorld-Verified: 57.1 | GUI only: no terminal | params: 4B and 9B | license: Apache 2.0">
 </p>
 
 ![OSWorld-Verified GUI-only success vs. parameter count](assets/score_vs_size.png)

@@ -91,6 +91,8 @@ def build_parser() -> argparse.ArgumentParser:
     # holo
     p.add_argument("--system_prompt_variant", type=str, default="holo_gui", choices=["holo_gui", "minimal"])
     p.add_argument("--max_images", type=int, default=3, help="H: keep the last 3 screenshots")
+    p.add_argument("--max_images_high", type=int, default=None,
+                   help="hysteresis upper bound (e.g. 5 with --max_images 3) to avoid per-step vLLM prefix-cache busting; default None = evict every step")
     p.add_argument("--reasoning_effort", type=str, default=None, choices=[None, "low", "medium", "xhigh"],
                    help="Holo4 chat template kwarg; default (unset) = template default xhigh")
     p.add_argument("--enable_zoom", type=_bool, default=True)
@@ -127,7 +129,8 @@ def build_agent(args):
             temperature=_pick(args.temperature, 0.8), top_p=_pick(args.top_p, 0.95),
             top_k=None if args.top_k == -1 else _pick(args.top_k, 20), max_tokens=_pick(args.max_tokens, 8192),
             enable_thinking=args.enable_thinking, reasoning_effort=args.reasoning_effort,
-            max_images=args.max_images, max_steps=args.max_steps, system_prompt_variant=args.system_prompt_variant,
+            max_images=args.max_images, max_images_high=args.max_images_high, max_steps=args.max_steps,
+            system_prompt_variant=args.system_prompt_variant,
             password=vm_password(args), enable_zoom=args.enable_zoom, enable_plan=args.enable_plan,
             infeasible_rule=args.infeasible_rule, final_step_policy=args.final_step_policy,
             gui_tool_result=args.gui_tool_result, malformed_retries=args.malformed_retries,

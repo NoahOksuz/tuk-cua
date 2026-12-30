@@ -110,6 +110,7 @@ class HoloAgent:
         enable_thinking: bool = True,
         reasoning_effort: Optional[str] = None,
         max_images: int = 3,
+        max_images_high: Optional[int] = None,
         max_steps: int = 50,
         system_prompt_variant: str = "holo_gui",
         password: str = "password",
@@ -127,6 +128,8 @@ class HoloAgent:
     ):
         if final_step_policy not in FINAL_STEP_POLICIES:
             raise ValueError(f"final_step_policy must be one of {FINAL_STEP_POLICIES}")
+        if max_images_high is not None and max_images_high < max_images:
+            raise ValueError(f"max_images_high ({max_images_high}) must be >= max_images ({max_images})")
         self.model = model
         self.base_url = base_url or os.environ.get("OPENAI_BASE_URL", "http://127.0.0.1:8080/v1")
         self.api_key = api_key or os.environ.get("OPENAI_API_KEY", "local")
@@ -137,6 +140,7 @@ class HoloAgent:
         self.enable_thinking = enable_thinking
         self.reasoning_effort = reasoning_effort
         self.max_images = max_images
+        self.max_images_high = max_images_high
         self.max_steps = max_steps
         self.system_prompt_variant = system_prompt_variant
         self.password = password
@@ -195,7 +199,10 @@ class HoloAgent:
         keys = ["model", "temperature", "top_p", "top_k", "max_tokens", "enable_thinking", "reasoning_effort",
                 "max_images", "max_steps", "system_prompt_variant", "enable_zoom", "enable_plan",
                 "infeasible_rule", "final_step_policy", "gui_tool_result", "malformed_retries"]
-        return {k: getattr(self, k) for k in keys}
+        cfg = {k: getattr(self, k) for k in keys}
+        if self.max_images_high is not None:
+            cfg["max_images_high"] = self.max_images_high
+        return cfg
 
     def _sampling(self) -> Dict[str, Any]:
         kw: Dict[str, Any] = {"temperature": self.temperature, "max_tokens": self.max_tokens}
@@ -242,7 +249,7 @@ class HoloAgent:
         alert = is_last_step and self._budget_alert()
         if alert:
             self.messages.append({"role": "user", "content": P.ALERT_TEXT})
-        evicted = P.trim_to_last_n_images(self.messages, self.max_images)
+        evicted = P.trim_to_last_n_images(self.messages, self.max_images, max_images_high=self.max_images_high)
 
         attempts: List[Dict[str, Any]] = []
         parsed = None

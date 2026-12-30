@@ -170,6 +170,33 @@ class TestMessages(unittest.TestCase):
         self.assertEqual(len(images_in(msgs)), 3)
         self.assertEqual(msgs[2]["content"][1], {"type": "text", "text": "[screenshot evicted]"})
 
+    def test_hysteresis_image_eviction_preserves_prefix_cache(self):
+        n = 9
+        script = [resp(click(10 * i, 20 * i)) for i in range(n)]
+        agent, client, _ = make_agent(script, self.tmp, max_images=3, max_images_high=5, max_tokens=2048)
+        evicted_counts = []
+        img_counts = []
+        for i in range(n):
+            rec, _ = agent.predict("Open the settings.", obs(i))
+            evicted_counts.append(rec["images_evicted_this_step"])
+            img_counts.append(len(images_in(client.requests[i]["messages"])))
+        # Steps 0..4: 1,2,3,4,5 live images (0 evictions)
+        # Step 5 (6th image > 5): evict 3 oldest -> 3 live images
+        # Steps 6..7: 4,5 live images (0 evictions)
+        # Step 8 (6th image > 5): evict 3 oldest -> 3 live images
+        self.assertEqual(img_counts, [1, 2, 3, 4, 5, 3, 4, 5, 3])
+        self.assertEqual(evicted_counts, [0, 0, 0, 0, 0, 3, 0, 0, 3])
+        self.assertEqual(client.requests[0]["max_tokens"], 2048)
+        self.assertEqual(agent.config()["max_images_high"], 5)
+        # Prefix immutability on non-eviction steps (e.g. step 4 extends step 3 verbatim; step 7 extends step 6 verbatim)
+        for prev_i, next_i in ((2, 3), (3, 4), (5, 6), (6, 7)):
+            prev_msgs = client.requests[prev_i]["messages"]
+            next_msgs = client.requests[next_i]["messages"]
+            self.assertEqual(next_msgs[:len(prev_msgs)], prev_msgs)
+
+        with self.assertRaises(ValueError):
+            HoloAgent(max_images=4, max_images_high=3)
+
     def test_replay_from_log_is_exact(self):
         """agent_steps.jsonl + the PNGs in the result dir rebuild every request byte for byte."""
         n = 5

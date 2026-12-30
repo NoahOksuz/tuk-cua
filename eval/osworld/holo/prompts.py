@@ -251,17 +251,36 @@ def observation_message(image_url: str) -> Dict:
     ]}
 
 
-def trim_to_last_n_images(messages: List[Dict], n: int = 3, include_tool_messages: bool = True) -> int:
+def trim_to_last_n_images(
+    messages: List[Dict],
+    n: int = 3,
+    include_tool_messages: bool = True,
+    max_images_high: Optional[int] = None,
+) -> int:
     """H's documented helper; returns how many images it evicted.
 
     H's helper only scans `user` messages. With include_tool_messages=True (our
     default, needed because zoom_desktop returns its crop in a `tool` message),
     images in tool messages count towards and are evicted from the same budget.
     With no zoom images present the two behave identically.
+
+    When `max_images_high` is set (> n), hysteresis/batched eviction is enabled:
+    no images are evicted (preserving vLLM's prefix cache) until live images
+    exceed `max_images_high`, at which point oldest images are evicted down to `n`.
     """
+    roles = ("user", "tool") if include_tool_messages else ("user",)
+    if max_images_high is not None and max_images_high > n:
+        total = sum(
+            1
+            for msg in messages
+            if msg["role"] in roles and isinstance(msg.get("content"), list)
+            for chunk in msg["content"]
+            if chunk.get("type") == "image_url"
+        )
+        if total <= max_images_high:
+            return 0
     seen = 0
     evicted = 0
-    roles = ("user", "tool") if include_tool_messages else ("user",)
     for msg in reversed(messages):
         if msg["role"] not in roles or not isinstance(msg.get("content"), list):
             continue
